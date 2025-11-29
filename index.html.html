@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JE PODS - Vibe Intensa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        /* Animações Personalizadas */
+        @keyframes float-slow {
+          0%, 100% { transform: translateY(0px) rotate(-12deg) scale(1.5); }
+          50% { transform: translateY(-20px) rotate(-10deg) scale(1.5); }
+        }
+        @keyframes float-delayed {
+          0%, 100% { transform: translateY(0px) rotate(-25deg) scale(0.75); }
+          50% { transform: translateY(-15px) rotate(-20deg) scale(0.75); }
+        }
+        @keyframes float-delayed-2 {
+          0%, 100% { transform: translateY(0px) rotate(15deg) scale(0.75); }
+          50% { transform: translateY(15px) rotate(10deg) scale(0.75); }
+        }
+        @keyframes gradient-x {
+          0%, 100% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        
+        /* Ajuste de animação para mobile */
+        @media (max-width: 640px) {
+            @keyframes float-slow {
+              0%, 100% { transform: translateY(0px) rotate(-12deg) scale(1.1); }
+              50% { transform: translateY(-10px) rotate(-10deg) scale(1.1); }
+            }
+        }
+        
+        .animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
+        .animate-float-delayed { animation: float-delayed 7s ease-in-out infinite 1s; }
+        .animate-float-delayed-2 { animation: float-delayed-2 8s ease-in-out infinite 0.5s; }
+        .animate-gradient-x { background-size: 200% 200%; animation: gradient-x 3s ease infinite; }
+        .animate-pulse-slow { animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .perspective-1000 { perspective: 1000px; }
+
+        /* Utilitários */
+        .cart-open { transform: translateX(0) !important; }
+        .cart-closed { transform: translateX(100%); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Filtros */
+        .filter-btn.active {
+            background: linear-gradient(to right, #9333ea, #db2777) !important;
+            color: white !important;
+            border-color: transparent !important;
+            box-shadow: 0 0 15px rgba(168,85,247,0.5) !important;
+            font-weight: 900 !important;
+        }
+        .filter-btn { transition: all 0.3s ease; }
+
+        /* Animações UI */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+
+        /* Animação Pop-in para o botão flutuante */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* NOVA ANIMAÇÃO: Pop para itens do carrinho */
+        @keyframes cartItemPop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-cart-pop { animation: cartItemPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* Estilo para Radio Buttons Customizados no Checkout */
+        .radio-option:checked + div {
+            border-color: #a855f7;
+            background-color: rgba(168, 85, 247, 0.1);
+        }
+        .radio-option:checked + div .radio-circle {
+            background-color: #a855f7;
+            border-color: #a855f7;
+        }
+
+        /* CORREÇÃO CRÍTICA DO BOTÃO FLUTUANTE */
+        #floating-cart-btn {
+            position: fixed !important; /* Força a posição fixa */
+            bottom: 24px !important;
+            right: 24px !important;
+            z-index: 99999 !important; /* Garante que fique acima de tudo */
+            display: none; /* Começa invisível, JS altera para flex */
+        }
+        #floating-cart-btn.flex {
+            display: flex !important;
+        }
+
+        /* --- ANIMAÇÃO DA FUMAÇA (ATUALIZADA) --- */
+        .smoke-particle {
+            position: absolute;
+            /* Gradiente mais forte para visibilidade */
+            background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(210,210,255,0.4) 50%, transparent 100%);
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(5px); /* Blur levemente reduzido para definição */
+            z-index: 20; /* Garante que fique na frente do pod */
+        }
+        
+        @keyframes smoke-rise {
+            0% { 
+                transform: translateY(0) scale(0.3) translateX(0); 
+                opacity: 0.9; 
+            }
+            100% { 
+                transform: translateY(-250px) scale(5) translateX(var(--drift-x)); 
+                opacity: 0; 
+            }
+        }
+
+        .animate-smoke {
+            animation: smoke-rise 3s ease-out forwards;
+        }
+
+        /* Brilho Intenso para o LED ao "puxar" */
+        .led-active {
+            box-shadow: 0 0 30px 10px rgba(255, 255, 255, 0.9);
+            background-color: #fff !important;
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-950 text-white overflow-x-hidden selection:bg-purple-500 selection:text-white relative">
+
+    <!-- 2. NAVBAR -->
+    <nav class="absolute top-4 sm:top-6 z-50 w-full flex justify-center px-2 sm:px-4 pointer-events-none">
+        <div class="pointer-events-auto w-full max-w-2xl bg-gray-900/60 backdrop-blur-2xl border border-white/10 rounded-full shadow-2xl shadow-purple-900/20 p-2 pl-4 sm:pl-6 pr-2 flex items-center justify-between gap-4 sm:gap-6 md:gap-8 transition-all duration-500 ease-out hover:scale-[1.02] hover:bg-gray-800/70 hover:shadow-purple-500/10 hover:border-white/20 group/nav">
+            <div class="flex-shrink-0 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <span class="text-sm sm:text-lg font-black tracking-tighter text-white hover:opacity-80 transition-opacity">
+                    JE PODS
+                </span>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-6 md:gap-8">
+                <div onclick="scrollToSection('products-section')" class="relative group py-2 px-1 cursor-pointer text-[10px] sm:text-sm font-bold text-gray-300 hover:text-white transition-colors">
+                    Produtos
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 group-hover:w-full transition-all duration-300 bg-[length:200%_auto] animate-gradient-x shadow-[0_0_10px_rgba(168,85,247,0.8)] rounded-full"></span>
+                </div>
+                <button onclick="toggleLoyalty(true)" class="relative group py-2 px-1 text-[10px] sm:text-sm font-bold text-gray-300 hover:text-white transition-colors cursor-pointer">
+                    Fidelidade
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 group-hover:w-full transition-all duration-300 bg-[length:200%_auto] animate-gradient-x shadow-[0_0_10px_rgba(168,85,247,0.8)] rounded-full"></span>
+                </button>
+                <div onclick="scrollToSection('testimonials-section')" class="relative group py-2 px-1 cursor-pointer text-[10px] sm:text-sm font-bold text-gray-300 hover:text-white transition-colors">
+                    Depoimentos
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 group-hover:w-full transition-all duration-300 bg-[length:200%_auto] animate-gradient-x shadow-[0_0_10px_rgba(168,85,247,0.8)] rounded-full"></span>
+                </div>
+            </div>
+            <!-- Ícone Carrinho na Navbar -->
+            <button onclick="toggleCart(true)" class="relative p-2 sm:p-3 bg-white/5 hover:bg-white/10 hover:text-purple-400 rounded-full transition-all duration-300 group flex-shrink-0 active:scale-95 border border-transparent hover:border-white/10">
+                <i data-lucide="shopping-bag" class="text-gray-200 w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:scale-110"></i>
+                <span class="desktop-cart-badge absolute -top-1 -right-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[9px] sm:text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center rounded-full animate-bounce hidden shadow-lg">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 3. HERO SECTION -->
+    <header class="relative overflow-hidden pt-28 pb-12 sm:pt-40 sm:pb-24 min-h-[85vh] sm:min-h-0 flex flex-col justify-center">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-purple-600/20 rounded-full blur-[60px] sm:blur-[100px] -z-10"></div>
+        <div class="absolute bottom-0 right-0 w-[200px] sm:w-[400px] h-[200px] sm:h-[400px] bg-pink-600/10 rounded-full blur-[50px] sm:blur-[80px] -z-10"></div>
+
+        <div class="max-w-6xl mx-auto px-4 flex flex-col-reverse md:flex-row items-center gap-8 sm:gap-16">
+            <div class="flex-1 text-center md:text-left z-10 w-full">
+                <h1 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black leading-tight mb-4 sm:mb-6 tracking-tight">
+                    Sinta a <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 animate-gradient-text">
+                        VIBE INTENSA
+                    </span>
+                </h1>
+                <p class="text-gray-400 text-sm sm:text-lg md:text-xl mb-8 sm:mb-10 max-w-lg md:max-w-2xl mx-auto md:mx-0 px-4 sm:px-0 leading-relaxed">
+                    A referência em Pods e Vapes em Itajaí e região. Qualidade premium, sabores explosivos e o atendimento que você merece.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 justify-center md:justify-start px-4 sm:px-0 pb-4">
+                    <button onclick="document.getElementById('products-section').scrollIntoView({behavior: 'smooth'})" 
+                        class="w-full sm:w-auto px-10 py-4 sm:py-5 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl sm:rounded-full font-black text-lg sm:text-xl text-white shadow-[0_0_30px_rgba(168,85,247,0.4)] hover:shadow-[0_0_50px_rgba(236,72,153,0.6)] hover:scale-105 transition-all duration-300 active:scale-95 flex items-center justify-center gap-3 group cursor-pointer border border-white/10 relative z-20">
+                        COMPRAR AGORA
+                        <i data-lucide="arrow-right" class="w-6 h-6 group-hover:translate-x-2 transition-transform"></i>
+                    </button>
+                    <div class="w-full sm:w-auto flex items-center justify-center gap-3 text-sm sm:text-base text-gray-300 px-6 py-4 sm:py-5 bg-white/5 hover:bg-white/10 rounded-2xl sm:rounded-full border border-white/5 hover:border-white/20 transition-all cursor-default backdrop-blur-sm group relative z-20">
+                        <div class="p-1 bg-green-500/20 rounded-full group-hover:bg-green-500/30 transition-colors">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-green-400"></i>
+                        </div>
+                        <span class="font-medium">Garantia de <span class="text-white font-bold">24h</span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1 relative h-[300px] sm:h-[400px] w-full flex items-center justify-center perspective-1000 mb-4 sm:mb-0">
+                <div class="relative animate-float-slow z-30">
+                    <div class="relative w-24 h-40 mx-auto filter drop-shadow-xl scale-[1.1] sm:scale-150 rotate-[-12deg]">
+                        <!-- Ponto de Origem da Fumaça -->
+                        <div id="smoke-origin" class="absolute -top-8 left-1/2 transform -translate-x-1/2 w-4 h-4 z-20"></div>
+                        
+                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-purple-500 via-pink-500 to-purple-800 opacity-90 backdrop-blur-sm border border-white/20 z-10"></div>
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-12 h-4 bg-gray-900 rounded-t-lg border-t border-x border-gray-700 z-10"></div>
+                        <div class="absolute top-4 left-2 w-2 h-24 bg-white/20 rounded-full blur-[1px] z-10"></div>
+                        <div id="pod-led" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-white/90 rounded-full blur-[8px] animate-pulse z-10 transition-all duration-500"></div>
+                        <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-white rounded-full z-10"></div>
+                    </div>
+                </div>
+                <div class="absolute top-0 -left-4 sm:top-10 sm:left-10 md:-left-24 scale-50 sm:scale-75 opacity-60 rotate-[-25deg] blur-[1px] animate-float-delayed z-20">
+                     <div class="relative w-24 h-40 mx-auto filter drop-shadow-xl">
+                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-400 to-cyan-500 opacity-90 backdrop-blur-sm border border-white/20"></div>
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-12 h-4 bg-gray-900 rounded-t-lg border-t border-x border-gray-700"></div>
+                        <div class="absolute top-4 left-2 w-2 h-24 bg-white/20 rounded-full blur-[1px]"></div>
+                    </div>
+                </div>
+                <div class="absolute bottom-4 -right-4 sm:bottom-10 sm:right-10 md:-right-24 scale-50 sm:scale-75 opacity-60 rotate-[15deg] blur-[1px] animate-float-delayed-2 z-20">
+                    <div class="relative w-24 h-40 mx-auto filter drop-shadow-xl">
+                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 opacity-90 backdrop-blur-sm border border-white/20"></div>
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-12 h-4 bg-gray-900 rounded-t-lg border-t border-x border-gray-700"></div>
+                        <div class="absolute top-4 left-2 w-2 h-24 bg-white/20 rounded-full blur-[1px]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 4. CONTATO -->
+    <section class="bg-gray-900 py-12 border-y border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8" id="contact-grid">
+            <!-- Inserido via JS -->
+        </div>
+    </section>
+
+    <!-- 5. LISTA DE PRODUTOS -->
+    <section id="products-section" class="py-16 sm:py-20 max-w-6xl mx-auto px-4 pb-24 sm:pb-20">
+        <div class="text-center mb-8 sm:mb-10">
+            <span class="text-purple-500 font-bold tracking-wider text-xs sm:text-sm uppercase">Nossa Coleção</span>
+            <h2 class="text-3xl sm:text-4xl font-black mt-2 mb-4">Escolha Seu Sabor</h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto rounded-full"></div>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="mb-10 relative">
+            <div class="flex items-center gap-3 overflow-x-auto hide-scroll pb-4 px-4 w-full" id="category-filters">
+                <button onclick="filterByCategory('todos', this)" class="filter-btn active flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">Todos</button>
+                <button onclick="filterByCategory('Ignite', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">Ignite</button>
+                <button onclick="filterByCategory('Elf Bar', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">Elf Bar</button>
+                <button onclick="filterByCategory('5.000', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">5k Puffs</button>
+                <button onclick="filterByCategory('8.000', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">8k Puffs</button>
+                <button onclick="filterByCategory('15.000', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">15k Puffs</button>
+                <button onclick="filterByCategory('23.000', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">23k Puffs</button>
+                <button onclick="filterByCategory('25.000', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">25k Puffs</button>
+                <button onclick="filterByCategory('30.000', this)" class="filter-btn flex-shrink-0 px-6 py-2 rounded-full border border-gray-700 bg-gray-800/50 text-gray-300 text-xs sm:text-sm font-bold uppercase tracking-wide hover:border-purple-500/50 transition-all duration-300 whitespace-nowrap">30k Puffs</button>
+            </div>
+            <div class="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-gray-950 to-transparent pointer-events-none sm:hidden"></div>
+            <div class="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-gray-950 to-transparent pointer-events-none sm:hidden"></div>
+        </div>
+
+        <!-- GRID PRODUTOS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="products-grid"></div>
+    </section>
+
+    <!-- 6. PROVA SOCIAL -->
+    <section id="testimonials-section" class="bg-gradient-to-b from-gray-900 to-black py-16 sm:py-20 border-t border-gray-800 pb-32 sm:pb-20">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-center mb-8 sm:mb-12">O que a galera está falando 🗣️</h2>
+            <div class="relative min-h-[200px]">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 transition-opacity duration-500 ease-in-out" id="testimonials-grid"></div>
+                <div class="flex justify-center gap-2 mt-8" id="testimonial-dots"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. FOOTER -->
+    <footer id="footer-section" class="bg-black py-12 border-t border-gray-900 text-center md:text-left">
+        <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center gap-2 justify-center md:justify-start mb-4">
+                    <span class="text-xl font-bold text-white">JE PODS</span>
+                </div>
+                <p class="text-gray-500 text-sm">A loja número 1 em pods e acessórios com design premium.</p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4">Links Úteis</h4>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <!-- SUBSTITUÍDO: Rastrear Pedido por Instagram -->
+                    <li>
+                        <a href="https://www.instagram.com/jepods2024/?igsh=cWR0aGh3YXAydXNi&utm_source=qr#" target="_blank" class="hover:text-white cursor-pointer flex items-center gap-2 justify-center md:justify-start">
+                            <i data-lucide="instagram" class="w-4 h-4"></i> Instagram
+                        </a>
+                    </li>
+                    <!-- NOVA MODAL: Política de Troca -->
+                    <li onclick="toggleExchangePolicy(true)" class="hover:text-white cursor-pointer">Política de Troca</li>
+                    <li class="hover:text-white cursor-pointer">Contato</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4">Pagamento</h4>
+                <div class="flex gap-2 justify-center md:justify-start opacity-60">
+                    <div class="w-8 h-5 bg-white rounded"></div>
+                    <div class="w-8 h-5 bg-white rounded"></div>
+                    <div class="w-8 h-5 bg-white rounded"></div>
+                    <div class="w-8 h-5 bg-white rounded"></div>
+                </div>
+                <p class="text-xs text-gray-600 mt-2">Ambiente 100% Seguro</p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4">Novidades</h4>
+                <div class="flex">
+                    <input type="email" placeholder="Seu e-mail" class="bg-gray-800 text-white px-4 py-2 rounded-l-lg outline-none w-full text-sm border border-gray-700 focus:border-purple-500" />
+                    <button class="bg-purple-600 px-4 py-2 rounded-r-lg font-bold hover:bg-purple-700">→</button>
+                </div>
+            </div>
+        </div>
+        <div class="mt-12 pt-8 border-t border-gray-900 flex flex-col items-center gap-4 text-center text-gray-600 text-xs">
+            <p>© 2024 JE PODS. Todos os direitos reservados.</p>
+            <!-- BOTÃO DE DOWNLOAD REMOVIDO DAQUI -->
+        </div>
+    </footer>
+
+    <!-- CARRINHO SLIDE-OVER -->
+    <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm hidden transition-opacity duration-300"></div>
+    <div id="cart-drawer" class="fixed right-0 top-0 h-full w-full max-w-md bg-gray-900 shadow-2xl border-l border-gray-800 flex flex-col z-[75] transform translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-900 pt-12 sm:pt-6">
+            <h2 class="text-xl font-bold flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="text-purple-500 w-6 h-6"></i> Carrinho
+            </h2>
+            <button onclick="toggleCart(false)" class="p-2 hover:bg-gray-800 rounded-full">
+                <i data-lucide="x" class="text-gray-400 w-6 h-6"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+        <div id="cart-footer" class="p-6 bg-gray-900 border-t border-gray-800 space-y-4 hidden pb-24 sm:pb-6">
+            <div class="flex justify-between text-gray-400"><span>Subtotal</span><span id="cart-subtotal">R$ 0,00</span></div>
+            <div class="flex justify-between font-bold">
+                <span class="text-gray-400">Frete</span>
+                <span class="text-yellow-500 text-sm uppercase">A combinar</span>
+            </div>
+            <div class="flex justify-between text-xl font-black text-white"><span>Total</span><span id="cart-total">R$ 0,00</span></div>
+            
+            <!-- Botão de Finalizar -->
+            <button onclick="openCheckout()" class="w-full bg-green-500 hover:bg-green-600 text-black font-bold py-4 rounded-xl text-lg uppercase tracking-wide transition-all active:scale-95 shadow-[0_0_20px_rgba(34,197,94,0.3)] animate-pulse-slow">
+                Finalizar Compra
+            </button>
+            
+            <!-- Botão Continuar Comprando -->
+            <button onclick="toggleCart(false)" class="w-full bg-transparent hover:bg-white/5 border border-white/20 text-gray-300 font-bold py-3 rounded-xl text-sm uppercase tracking-wide transition-all cursor-pointer">
+                Continuar Comprando
+            </button>
+
+            <!-- MENSAGEM NO CARRINHO -->
+            <p class="text-center text-xs text-gray-400 flex items-center justify-center gap-2 bg-gray-800/50 p-2 rounded-lg border border-white/5">
+                <i data-lucide="info" class="w-3 h-3 text-green-400"></i> 
+                <span>Atenção: Os sabores serão enviados no <strong class="text-green-400">WhatsApp</strong></span>
+            </p>
+        </div>
+    </div>
+
+    <!-- MODAL CHECKOUT -->
+    <div id="checkout-overlay" class="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-300 opacity-0">
+        <div id="checkout-modal" class="w-full max-w-lg bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl overflow-hidden transform scale-90 transition-all duration-500 opacity-0 flex flex-col max-h-[90vh]">
+            <div class="p-5 border-b border-gray-800 flex justify-between items-center bg-gray-900 sticky top-0 z-10">
+                <h3 class="text-xl font-black text-white flex items-center gap-2"><i data-lucide="check-circle" class="text-green-500 w-5 h-5"></i> Finalizar Pedido</h3>
+                <button onclick="closeCheckout()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+                <div class="space-y-3">
+                    <label class="text-sm font-bold text-gray-400 uppercase tracking-wide">Método de Entrega</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="delivery_type" value="entrega" class="radio-option hidden" onchange="toggleAddressFields(true)" checked>
+                            <div class="radio-circle border-2 border-gray-700 rounded-xl p-4 flex flex-col items-center gap-2 hover:border-gray-500 transition-all bg-gray-800/50">
+                                <i data-lucide="truck" class="text-purple-400 w-6 h-6"></i><span class="font-bold text-sm">Entrega</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="delivery_type" value="retirada" class="radio-option hidden" onchange="toggleAddressFields(false)">
+                            <div class="radio-circle border-2 border-gray-700 rounded-xl p-4 flex flex-col items-center gap-2 hover:border-gray-500 transition-all bg-gray-800/50">
+                                <i data-lucide="store" class="text-pink-400 w-6 h-6"></i><span class="font-bold text-sm">Retirada</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="space-y-3"><label class="text-sm font-bold text-gray-400 uppercase tracking-wide">Seus Dados</label><input type="text" id="client-name" placeholder="Seu Nome Completo" class="w-full bg-black/40 border border-gray-700 rounded-xl p-3 text-white focus:border-purple-500 outline-none transition-colors"></div>
+                <div id="address-section" class="space-y-3 transition-all duration-300">
+                    <label class="text-sm font-bold text-gray-400 uppercase tracking-wide">Endereço de Entrega</label>
+                    <div class="grid grid-cols-4 gap-3"><input type="text" id="addr-street" placeholder="Rua / Avenida" class="col-span-3 bg-black/40 border border-gray-700 rounded-xl p-3 text-white focus:border-purple-500 outline-none"><input type="text" id="addr-number" placeholder="Nº" class="col-span-1 bg-black/40 border border-gray-700 rounded-xl p-3 text-white focus:border-purple-500 outline-none"></div>
+                    <input type="text" id="addr-bairro" placeholder="Bairro" class="w-full bg-black/40 border border-gray-700 rounded-xl p-3 text-white focus:border-purple-500 outline-none">
+                    <input type="text" id="addr-comp" placeholder="Complemento (Opcional)" class="w-full bg-black/40 border border-gray-700 rounded-xl p-3 text-white focus:border-purple-500 outline-none">
+                </div>
+                <div id="pickup-info" class="hidden p-4 bg-purple-900/20 border border-purple-500/30 rounded-xl"><p class="text-purple-300 text-sm font-bold flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> Retirar em:</p><p class="text-white mt-1 text-sm">Rua Alvaro Beraldi, 460 - Itajaí - SC</p><p class="text-gray-400 text-xs mt-1">Horário: 09:00 às 00:00</p></div>
+                <div class="space-y-3">
+                    <label class="text-sm font-bold text-gray-400 uppercase tracking-wide">Pagamento</label>
+                    <select id="payment-method" class="w-full bg-black/40 border border-gray-700 rounded-xl p-3 text-white focus:border-purple-500 outline-none cursor-pointer">
+                        <option value="pix">PIX (Chave enviada no Zap)</option><option value="cartao">Cartão (Maquininha na Entrega)</option><option value="dinheiro">Dinheiro</option>
+                    </select>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-4 flex justify-between items-center border border-gray-700"><span class="text-gray-400">Total a Pagar:</span><span id="checkout-total" class="text-xl font-black text-green-400">R$ 0,00</span></div>
+            </div>
+            <div class="p-5 border-t border-gray-800 bg-gray-900">
+                <button onclick="finalizeOrder()" class="w-full bg-green-500 hover:bg-green-600 text-black font-bold py-4 rounded-xl text-lg uppercase tracking-wide transition-all active:scale-95 shadow-[0_0_20px_rgba(34,197,94,0.3)] flex justify-center items-center gap-2">Confirmar Pedido <i data-lucide="send" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POLÍTICA DE TROCA (NOVA) -->
+    <div id="exchange-overlay" onclick="toggleExchangePolicy(false)" class="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-300 opacity-0">
+        <div id="exchange-modal-content" class="w-full max-w-lg bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl overflow-hidden transform scale-90 transition-all duration-500 opacity-0 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            <div class="bg-gray-800/50 p-6 border-b border-gray-700 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-yellow-500/20 rounded-lg">
+                        <i data-lucide="refresh-cw" class="text-yellow-400 w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Política de Troca</h3>
+                        <p class="text-xs text-yellow-400 font-bold uppercase tracking-wider">Regras Gerais</p>
+                    </div>
+                </div>
+                <button onclick="toggleExchangePolicy(false)" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6 overflow-y-auto custom-scrollbar text-sm text-gray-300 leading-relaxed">
+                
+                <div>
+                    <p class="text-white font-bold mb-2 flex items-center gap-2"><i data-lucide="check-circle" class="text-green-400 w-4 h-4"></i> Condições Obrigatórias:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Obrigatório apresentar a <strong>embalagem original (caixinha)</strong>.</li>
+                        <li>O dispositivo não pode conter marcas de uso, arranhões ou amassados.</li>
+                        <li>Não pode haver sinais de contato com líquidos ou umidade.</li>
+                    </ul>
+                </div>
+
+                <div class="border-t border-gray-800 pt-4">
+                    <p class="text-white font-bold mb-2 flex items-center gap-2"><i data-lucide="alert-triangle" class="text-red-400 w-4 h-4"></i> O que ANULA a garantia (Mal Uso):</p>
+                    <div class="grid grid-cols-2 gap-3 mt-3">
+                        <div class="bg-gray-800 p-3 rounded-xl border border-gray-700 flex flex-col items-center text-center gap-1">
+                            <i data-lucide="zap-off" class="text-red-400 w-6 h-6 mb-1"></i>
+                            <span class="font-bold text-xs text-white">Carregador Turbo</span>
+                            <span class="text-[10px] text-gray-500">Proibido uso</span>
+                        </div>
+                        <div class="bg-gray-800 p-3 rounded-xl border border-gray-700 flex flex-col items-center text-center gap-1">
+                            <i data-lucide="plug" class="text-red-400 w-6 h-6 mb-1"></i>
+                            <span class="font-bold text-xs text-white">Voltagem Errada</span>
+                            <span class="text-[10px] text-gray-500">Apenas 5V 1A</span>
+                        </div>
+                         <div class="bg-gray-800 p-3 rounded-xl border border-gray-700 flex flex-col items-center text-center gap-1">
+                            <i data-lucide="arrow-down-circle" class="text-red-400 w-6 h-6 mb-1"></i>
+                            <span class="font-bold text-xs text-white">Quedas</span>
+                            <span class="text-[10px] text-gray-500">Danos físicos</span>
+                        </div>
+                         <div class="bg-gray-800 p-3 rounded-xl border border-gray-700 flex flex-col items-center text-center gap-1">
+                            <i data-lucide="settings" class="text-red-400 w-6 h-6 mb-1"></i>
+                            <span class="font-bold text-xs text-white">Violação</span>
+                            <span class="text-[10px] text-gray-500">Abrir aparelho</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="p-4 bg-gray-900 border-t border-gray-800">
+                <button onclick="toggleExchangePolicy(false)" class="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white font-bold rounded-xl transition-colors">
+                    Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FIDELIDADE -->
+    <div id="loyalty-overlay" onclick="toggleLoyalty(false)" class="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-300 opacity-0">
+        <div id="loyalty-modal-content" class="w-full max-w-md transform scale-90 transition-all duration-500 opacity-0" onclick="event.stopPropagation()">
+            <div class="relative w-full aspect-[1.586/1] rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-gray-900 group perspective-1000">
+                <div class="absolute inset-0 bg-gradient-to-br from-gray-900 via-purple-900 to-black z-0"></div>
+                <div class="absolute top-0 right-0 w-64 h-64 bg-pink-500/20 rounded-full blur-[80px] z-0 animate-pulse-slow"></div>
+                <div class="absolute bottom-0 left-0 w-64 h-64 bg-purple-600/20 rounded-full blur-[80px] z-0 animate-pulse-slow" style="animation-delay: 1s;"></div>
+                <div class="absolute inset-0 opacity-20 z-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"></div>
+                <div class="relative z-10 p-4 sm:p-6 flex flex-col justify-between h-full">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black tracking-tighter text-white italic pr-2">JE PODS <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500 not-italic ml-1">VIP</span></h2>
+                            <p class="text-[8px] sm:text-[10px] text-gray-400 font-mono tracking-widest mt-1">MEMBER ID: 0092-BR</p>
+                        </div>
+                        <div class="p-2 bg-white/5 rounded-full border border-white/10 backdrop-blur-sm shadow-[0_0_15px_rgba(234,179,8,0.2)]">
+                            <i data-lucide="crown" class="text-yellow-400 w-5 h-5 sm:w-6 sm:h-6 fill-yellow-400/20"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-xs font-bold uppercase tracking-wider text-gray-300"><span>Seus Pontos</span><span id="loyalty-counter" class="text-yellow-400 transition-all duration-300">0 / 10</span></div>
+                        <div class="flex justify-between gap-1 sm:gap-2" id="loyalty-bars-container">
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                            <div class="loyalty-bar w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden"><div class="bar-fill h-full w-0 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all duration-300"></div></div>
+                        </div>
+                        <p id="loyalty-status-text" class="text-[8px] sm:text-[10px] text-gray-400 text-center transition-colors">Ao completar 10 pontos, você ganha um Pod!</p>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div><p class="text-[8px] sm:text-[10px] text-gray-500 uppercase tracking-widest mb-1">Titular</p><p class="text-xs sm:text-sm font-bold font-mono text-white/90">VOCÊ</p></div>
+                        <div class="text-right">
+                             <a href="https://wa.me/554797075652?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20meus%20pontos%20de%20fidelidade!" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-green-500/20 border border-green-500/50 hover:bg-green-500/40 text-green-400 hover:text-white text-[9px] sm:text-[10px] font-bold transition-all cursor-pointer">
+                                 <i data-lucide="message-circle" class="w-3 h-3"></i> SOLICITAR PONTOS
+                             </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="toggleLoyalty(false)" class="mt-6 w-full py-3 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition-colors shadow-lg shadow-white/10">Fechar Carteira</button>
+        </div>
+    </div>
+
+    <!-- REMOVIDO TOAST -->
+    <!-- REMOVIDO BOTÃO FLUTUANTE CARRINHO -->
+    <!-- REMOVIDO BOTÃO FLUTUANTE WHATSAPP -->
+
+    <!-- BOTÃO FLUTUANTE CARRINHO (ESTILO APPLE GLASS - IGUAL NAVBAR) -->
+    <button onclick="toggleCart(true)" id="floating-cart-btn" class="hidden fixed bottom-6 right-6 z-[1000] p-4 rounded-full flex items-center justify-center cursor-pointer animate-pop-in transition-all duration-500 ease-out bg-gray-900/60 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-purple-900/20 hover:scale-110 hover:bg-gray-800/70 hover:shadow-purple-500/10 hover:border-white/20 group" style="position: fixed; bottom: 24px; right: 24px;">
+        <i data-lucide="shopping-bag" class="text-gray-200 w-8 h-8 transition-colors group-hover:text-white"></i>
+        <span class="desktop-cart-badge absolute -top-1 -right-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full shadow-lg border-2 border-gray-900">0</span>
+    </button>
+
+    <!-- SCRIPTS -->
+    <script>
+        const PRODUCTS = [
+            { id: 1, name: "IGNITE V50", puffs: "5.000 Puffs", price: 75.00, oldPrice: 95.00, rating: 5.0, reviews: 428, color: "from-gray-900 via-gray-700 to-black", flavor: "Consulte Sabores no WhatsApp", tag: "Entrada" },
+            { id: 8, name: "IGNITE V80", puffs: "8.000 Puffs", price: 100.00, oldPrice: 110.00, rating: 5.0, reviews: 312, color: "from-slate-700 via-gray-600 to-zinc-800", flavor: "Consulte Sabores no WhatsApp", tag: "Novo" },
+            { id: 2, name: "IGNITE V150 PRO", puffs: "15.000 Puffs", price: 120.00, oldPrice: 150.00, rating: 5.0, reviews: 315, color: "from-emerald-500 via-green-600 to-emerald-900", flavor: "Consulte Sabores no WhatsApp", tag: "Bestseller" },
+            { id: 3, name: "IGNITE V250", puffs: "25.000 Puffs", price: 140.00, oldPrice: 180.00, rating: 5.0, reviews: 242, color: "from-blue-600 via-indigo-600 to-blue-900", flavor: "Consulte Sabores no WhatsApp", tag: "Potente" },
+            { id: 4, name: "IGNITE V300", puffs: "30.000 Puffs", price: 170.00, oldPrice: 190.00, rating: 5.0, reviews: 289, color: "from-orange-500 via-red-600 to-red-900", flavor: "Consulte Sabores no WhatsApp", tag: "Top de Linha" },
+            { id: 5, name: "IGNITE V400 MIX - DOIS SABORES", puffs: "40.000 Puffs", price: 180.00, oldPrice: 220.00, rating: 5.0, reviews: 215, color: "from-purple-500 via-fuchsia-500 to-pink-600", flavor: "Consulte Sabores no WhatsApp", tag: "Lançamento" },
+            { id: 6, name: "ELF BAR GH23000", puffs: "23.000 Puffs", price: 120.00, oldPrice: 150.00, rating: 5.0, reviews: 267, color: "from-cyan-500 via-blue-500 to-blue-800", flavor: "Consulte Sabores no WhatsApp", tag: "Novo" },
+            { id: 7, name: "ELF BAR TEK30000", puffs: "30.000 Puffs", price: 145.00, oldPrice: 160.00, rating: 5.0, reviews: 231, color: "from-rose-500 via-red-500 to-orange-600", flavor: "Consulte Sabores no WhatsApp", tag: "Super Lançamento" }
+        ];
+
+        const TESTIMONIALS = [
+            { id: 1, name: "Lucas M.", text: "Entrega imediata! Pedi e chegou em minutos. O sabor é incrível.", rating: 5 },
+            { id: 2, name: "Tiago B.", text: "Sou de Balneário e a entrega foi imediata! Adorei comprar com a JE PODS.", rating: 5 },
+            { id: 3, name: "Pedro H.", text: "Melhor preço que encontrei. O V150 dura muito!", rating: 5 },
+            { id: 4, name: "Mariana C.", text: "O Ignite V80 é perfeito! Sabor dura muito e o atendimento foi 10.", rating: 5 },
+            { id: 5, name: "Roberto J.", text: "Atendimento top no WhatsApp. Tiraram todas as minhas dúvidas.", rating: 5 },
+            { id: 6, name: "Carla Dias", text: "Amei o Elf Bar GH23000, muito prático e bonito.", rating: 5 },
+            { id: 7, name: "Gustavo L.", text: "Fidelidade funciona mesmo, já estou quase completando meu cartão!", rating: 5 },
+            { id: 8, name: "Juliana P.", text: "Entrega imediata em Itajaí. Salvaram meu final de semana.", rating: 5 },
+            { id: 9, name: "André F.", text: "Qualidade absurda. Virei cliente fiel da JE PODS.", rating: 5 },
+        ];
+
+        let cart = [];
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) element.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function getPodHtml(color, extraClass = "") {
+            return `
+            <div class="relative w-24 h-40 mx-auto ${extraClass} filter drop-shadow-xl transition-transform duration-500 hover:scale-110">
+                <div class="absolute inset-0 rounded-2xl bg-gradient-to-br ${color} opacity-90 backdrop-blur-sm border border-white/20"></div>
+                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-12 h-4 bg-gray-900 rounded-t-lg border-t border-x border-gray-700"></div>
+                <div class="absolute top-4 left-2 w-2 h-24 bg-white/20 rounded-full blur-[1px]"></div>
+                <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-white/90 rounded-full blur-[8px] animate-pulse"></div>
+                <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-white rounded-full"></div>
+            </div>`;
+        }
+
+        function renderContactInfo() {
+            const container = document.getElementById('contact-grid');
+            const items = [
+                { icon: "message-circle", title: "WhatsApp", desc: "Chamar Agora", link: "https://wa.me/554797075652" }, 
+                { icon: "instagram", title: "Instagram", desc: "@jepods2024", link: "https://www.instagram.com/jepods2024" },
+                { icon: "map-pin", title: "Entrega Rápida", desc: "Itajaí e Região", link: "#" },
+                { icon: "clock", title: "Atendimento", desc: "09h às 00h", link: "#" },
+            ];
+            const iconColor = "text-purple-400";
+            const hoverEffects = "group-hover:bg-purple-500/20 group-hover:border-purple-500/50 group-hover:shadow-[0_0_15px_rgba(168,85,247,0.5)] group-hover:scale-110";
+            container.innerHTML = items.map(item => `
+                <a href="${item.link}" target="_blank" class="flex flex-col items-center text-center gap-2 group cursor-pointer hover:bg-gray-800/50 p-2 rounded-2xl transition-all duration-300">
+                    <div class="p-3 bg-gray-800 rounded-2xl border border-gray-700 transition-all duration-300 ${hoverEffects}">
+                        <i data-lucide="${item.icon}" class="${iconColor} w-6 h-6 filter drop-shadow-[0_0_5px_rgba(192,132,252,0.6)]"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black uppercase tracking-wider text-xs sm:text-sm text-gray-200 group-hover:text-white transition-colors">${item.title}</h3>
+                        <p class="text-[10px] text-gray-500 font-semibold tracking-wide group-hover:text-purple-300 transition-colors">${item.desc}</p>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function renderProducts(productsToRender = PRODUCTS) {
+            const container = document.getElementById('products-grid');
+            if (!container) return;
+            container.style.opacity = '0';
+            setTimeout(() => {
+                if (productsToRender.length === 0) {
+                    container.innerHTML = `<div class="col-span-full text-center py-12 opacity-50"><i data-lucide="filter-x" class="w-12 h-12 mx-auto mb-4 text-gray-600"></i><p class="text-lg font-bold text-gray-400">Nenhum produto encontrado nesta categoria.</p></div>`;
+                } else {
+                    container.innerHTML = productsToRender.map((product, index) => {
+                        const discount = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+                        const stars = Array(5).fill(0).map((_, i) => `<i data-lucide="star" class="w-3.5 h-3.5 ${i < Math.floor(product.rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-600"}"></i>`).join('');
+                        const delay = index * 100; 
+                        return `
+                        <div class="group relative bg-gray-900 rounded-3xl border border-gray-800 hover:border-purple-500/50 transition-all duration-500 hover:shadow-2xl hover:shadow-purple-900/20 overflow-hidden flex flex-col animate-fade-in-up" style="animation-delay: ${delay}ms">
+                            ${product.tag ? `<div class="absolute top-4 left-4 z-20 bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">${product.tag}</div>` : ''}
+                            <div class="absolute top-4 right-4 z-20 bg-green-500 text-black text-xs font-bold px-2 py-1 rounded-md">-${discount}%</div>
+                            <div class="relative pt-10 pb-6 bg-gradient-to-b from-gray-800/50 to-transparent flex justify-center group-hover:bg-gray-800/80 transition-colors">
+                                ${getPodHtml(product.color, "group-hover:rotate-6")}
+                                <p class="absolute bottom-2 text-[9px] text-gray-600 uppercase tracking-widest font-medium opacity-60 select-none text-center px-4">
+                                    Sabores enviados no WhatsApp
+                                </p>
+                            </div>
+                            <div class="p-5 flex flex-col flex-grow">
+                                <div class="mb-3">
+                                    <div class="flex justify-between items-start gap-2 mb-1">
+                                        <h3 class="text-lg font-bold group-hover:text-purple-400 transition-colors leading-tight uppercase">${product.name}</h3>
+                                        <span class="flex-shrink-0 text-[10px] bg-gray-800 text-gray-300 px-2 py-1 rounded-full border border-gray-700 font-bold whitespace-nowrap">${product.puffs}</span>
+                                    </div>
+                                    <!-- BOTÃO WHATSAPP REMOVIDO DAQUI -->
+                                </div>
+                                <div class="flex items-center gap-1 mb-4">${stars}<span class="text-xs text-gray-500 ml-2">(${product.reviews})</span></div>
+                                <div class="mt-auto pt-4 border-t border-gray-800">
+                                    <div class="flex justify-between items-center">
+                                        <div><span class="text-xs text-gray-500 line-through block">R$ ${product.oldPrice.toFixed(2)}</span><span class="text-2xl font-black text-white">R$ ${product.price.toFixed(2)}</span></div>
+                                        <button onclick="addToCart(${product.id})" class="bg-white text-black p-3 rounded-xl hover:bg-purple-500 hover:text-white transition-colors duration-300 shadow-lg active:scale-95 cursor-pointer"><i data-lucide="plus" class="w-6 h-6"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+                lucide.createIcons();
+                container.style.opacity = '1';
+                container.style.transition = 'opacity 0.3s ease-in-out';
+            }, 300);
+        }
+
+        function filterByCategory(category, btnElement) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            if (btnElement) {
+                btnElement.classList.add('active');
+                btnElement.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+            if (category === 'todos') {
+                renderProducts(PRODUCTS);
+            } else {
+                const filtered = PRODUCTS.filter(product => {
+                    const searchStr = (product.name + " " + product.puffs).toLowerCase();
+                    return searchStr.includes(category.toLowerCase());
+                });
+                renderProducts(filtered);
+            }
+        }
+
+        let currentTestimonialPage = 0;
+        const testimonialsPerPage = 3;
+        function renderTestimonials() {
+            const container = document.getElementById('testimonials-grid');
+            const dotsContainer = document.getElementById('testimonial-dots');
+            const totalPages = Math.ceil(TESTIMONIALS.length / testimonialsPerPage);
+            const start = currentTestimonialPage * testimonialsPerPage;
+            const end = start + testimonialsPerPage;
+            const pageItems = TESTIMONIALS.slice(start, end);
+            container.style.opacity = '0';
+            setTimeout(() => {
+                container.innerHTML = pageItems.map(t => {
+                    const stars = Array(5).fill(0).map((_, i) => `<i data-lucide="star" class="w-4 h-4 ${i < t.rating ? "text-yellow-400 fill-yellow-400" : "text-gray-600"}"></i>`).join('');
+                    return `
+                    <div class="bg-gray-800/50 p-6 rounded-2xl border border-gray-700 hover:border-gray-500 transition-colors h-full flex flex-col justify-between">
+                        <div><div class="flex gap-1 mb-4">${stars}</div><p class="text-gray-300 mb-4 text-sm leading-relaxed">"${t.text}"</p></div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 flex items-center justify-center font-bold text-xs">${t.name.charAt(0)}</div>
+                            <div><p class="font-bold text-sm">${t.name}</p><p class="text-xs text-green-400 flex items-center gap-1"><i data-lucide="check-circle" class="w-3 h-3"></i> Compra Verificada</p></div>
+                        </div>
+                    </div>`;
+                }).join('');
+                lucide.createIcons();
+                container.style.opacity = '1';
+            }, 300);
+            dotsContainer.innerHTML = Array(totalPages).fill(0).map((_, i) => `
+                <div class="w-2 h-2 rounded-full transition-all duration-300 ${i === currentTestimonialPage ? 'bg-purple-500 w-6' : 'bg-gray-700'}"></div>
+            `).join('');
+        }
+
+        function startTestimonialCarousel() {
+            renderTestimonials();
+            setInterval(() => {
+                const totalPages = Math.ceil(TESTIMONIALS.length / testimonialsPerPage);
+                currentTestimonialPage++;
+                if (currentTestimonialPage >= totalPages) currentTestimonialPage = 0;
+                renderTestimonials();
+            }, 10000);
+        }
+
+        function updateCartUI() {
+            const cartItems = document.getElementById('cart-items');
+            const cartFooter = document.getElementById('cart-footer');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            
+            const badges = document.querySelectorAll('.desktop-cart-badge');
+            badges.forEach(badge => {
+                if (totalQty > 0) {
+                    badge.textContent = totalQty;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            });
+
+            // Lógica do Botão Flutuante de Carrinho
+            const floatingCartBtn = document.getElementById('floating-cart-btn');
+            const checkoutOverlay = document.getElementById('checkout-overlay');
+            const isCheckoutVisible = !checkoutOverlay.classList.contains('hidden');
+            
+            if (totalQty > 0 && !isCheckoutVisible) {
+                floatingCartBtn.classList.remove('hidden'); 
+                floatingCartBtn.classList.add('flex'); 
+                floatingCartBtn.querySelector('.desktop-cart-badge').textContent = totalQty;
+            } else {
+                floatingCartBtn.classList.add('hidden'); 
+                floatingCartBtn.classList.remove('flex');
+            }
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `<div class="text-center py-20 opacity-50"><i data-lucide="shopping-bag" class="w-16 h-16 mx-auto mb-4 text-gray-600"></i><p>Seu carrinho está vazio.</p><button onclick="toggleCart(false)" class="mt-4 text-purple-400 underline cursor-pointer">Voltar a comprar</button></div>`;
+                cartFooter.classList.add('hidden');
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="flex gap-4 items-center bg-gray-800/30 p-4 rounded-xl border border-gray-700 animate-cart-pop">
+                        <div class="w-16 h-16 flex-shrink-0 relative overflow-hidden"><div class="scale-50 origin-top-left absolute -top-4 -left-4">${getPodHtml(item.color)}</div></div>
+                        <div class="flex-1"><h4 class="font-bold text-sm">${item.name}</h4><p class="text-purple-400 text-sm font-bold">R$ ${item.price.toFixed(2)}</p></div>
+                        <div class="flex items-center gap-3 bg-gray-900 rounded-lg p-1 border border-gray-700">
+                            <button onclick="updateQty(${item.id}, -1)" class="p-1 hover:text-white text-gray-500 cursor-pointer"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                            <span class="text-sm font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)" class="p-1 hover:text-white text-gray-500 cursor-pointer"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+                cartFooter.classList.remove('hidden');
+            }
+            const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            subtotalEl.textContent = `R$ ${total.toFixed(2)}`;
+            totalEl.textContent = `R$ ${total.toFixed(2)}`;
+            
+            const checkoutTotal = document.getElementById('checkout-total');
+            if(checkoutTotal) checkoutTotal.textContent = `R$ ${total.toFixed(2)}`;
+
+            lucide.createIcons();
+        }
+
+        function addToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            toggleCart(true); // RE-ADICIONADO: Abre o carrinho ao adicionar item
+        }
+
+        function updateQty(id, delta) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if (itemIndex > -1) {
+                const item = cart[itemIndex];
+                const newQty = item.qty + delta;
+                if (newQty < 1) {
+                    cart.splice(itemIndex, 1);
+                } else {
+                    item.qty = newQty;
+                }
+                updateCartUI();
+            }
+        }
+
+        function toggleCart(isOpen) {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            if (isOpen) {
+                overlay.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        // --- CHECKOUT LOGIC ---
+        function openCheckout() {
+            toggleCart(false); 
+            const btn = document.getElementById('floating-cart-btn');
+            btn.classList.add('hidden');
+            btn.classList.remove('flex');
+            
+            const overlay = document.getElementById('checkout-overlay');
+            const modal = document.getElementById('checkout-modal');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                modal.classList.remove('scale-90', 'opacity-0');
+                modal.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function closeCheckout() {
+            const overlay = document.getElementById('checkout-overlay');
+            const modal = document.getElementById('checkout-modal');
+            overlay.classList.add('opacity-0');
+            modal.classList.add('scale-90', 'opacity-0');
+            modal.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                // Restaura o botão flutuante se houver itens no carrinho
+                updateCartUI();
+            }, 300);
+        }
+
+        function toggleAddressFields(isDelivery) {
+            const addrSection = document.getElementById('address-section');
+            const pickupInfo = document.getElementById('pickup-info');
+            if (isDelivery) {
+                addrSection.classList.remove('hidden');
+                pickupInfo.classList.add('hidden');
+            } else {
+                addrSection.classList.add('hidden');
+                pickupInfo.classList.remove('hidden');
+            }
+        }
+
+        function finalizeOrder() {
+            const name = document.getElementById('client-name').value;
+            const deliveryType = document.querySelector('input[name="delivery_type"]:checked').value;
+            const payment = document.getElementById('payment-method').value;
+            
+            if (!name) {
+                alert("Por favor, preencha seu nome.");
+                return;
+            }
+
+            let message = `*NOVO PEDIDO JE PODS* 🔥\n\n`;
+            message += `*Cliente:* ${name}\n`;
+            message += `--------------------------------\n`;
+            
+            cart.forEach(item => {
+                message += `• ${item.qty}x ${item.name} - R$ ${(item.price * item.qty).toFixed(2)}\n`;
+            });
+            
+            const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            message += `--------------------------------\n`;
+            message += `*TOTAL: R$ ${total.toFixed(2)}*\n\n`;
+            
+            message += `*Forma de Entrega:* ${deliveryType === 'entrega' ? 'Entrega' : 'Retirada'}\n`;
+            
+            if (deliveryType === 'entrega') {
+                const rua = document.getElementById('addr-street').value;
+                const num = document.getElementById('addr-number').value;
+                const bairro = document.getElementById('addr-bairro').value;
+                const comp = document.getElementById('addr-comp').value;
+                
+                if (!rua || !num || !bairro) {
+                    alert("Preencha o endereço completo para entrega.");
+                    return;
+                }
+                message += `*Endereço:* ${rua}, ${num} - ${bairro} ${comp ? `(${comp})` : ''}\n`;
+                // ADICIONADO: Aviso de frete a combinar na mensagem
+                message += `_(Frete a combinar)_\n`;
+            }
+            
+            const paymentMap = { 'pix': 'PIX', 'cartao': 'Cartão (Maquininha)', 'dinheiro': 'Dinheiro' };
+            message += `*Pagamento:* ${paymentMap[payment]}\n`;
+
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/554797075652?text=${encodedMessage}`, '_blank');
+            closeCheckout();
+            cart = [];
+            updateCartUI();
+        }
+
+        // --- FIDELIDADE & OUTROS ---
+        let loyaltyInterval, loyaltyTimeout;
+        function toggleLoyalty(show) {
+            const overlay = document.getElementById('loyalty-overlay');
+            const content = document.getElementById('loyalty-modal-content');
+            if (show) {
+                overlay.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    overlay.classList.remove('opacity-0');
+                    content.classList.remove('scale-90', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                    startLoyaltyLoop();
+                });
+            } else {
+                overlay.classList.add('opacity-0');
+                content.classList.add('scale-90', 'opacity-0');
+                content.classList.remove('scale-100', 'opacity-100');
+                stopLoyaltyLoop();
+                setTimeout(() => { overlay.classList.add('hidden'); }, 300);
+            }
+        }
+
+        // NOVA FUNÇÃO: Toggle Política de Troca
+        function toggleExchangePolicy(show) {
+            const overlay = document.getElementById('exchange-overlay');
+            const content = document.getElementById('exchange-modal-content');
+            if (show) {
+                overlay.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    overlay.classList.remove('opacity-0');
+                    content.classList.remove('scale-90', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                });
+            } else {
+                overlay.classList.add('opacity-0');
+                content.classList.add('scale-90', 'opacity-0');
+                content.classList.remove('scale-100', 'opacity-100');
+                setTimeout(() => { overlay.classList.add('hidden'); }, 300);
+            }
+        }
+
+        function startLoyaltyLoop() {
+            stopLoyaltyLoop();
+            const fills = document.querySelectorAll('.bar-fill');
+            const counter = document.getElementById('loyalty-counter');
+            let currentPoint = 0;
+            const maxPoints = 10;
+            const runFill = () => {
+                fills.forEach(f => f.style.width = '0%');
+                counter.textContent = "0 / 10";
+                counter.classList.remove('text-green-400', 'scale-125');
+                currentPoint = 0;
+                loyaltyInterval = setInterval(() => {
+                    if (currentPoint < maxPoints) {
+                        fills[currentPoint].style.width = '100%';
+                        currentPoint++;
+                        counter.textContent = `${currentPoint} / 10`;
+                    } else {
+                        clearInterval(loyaltyInterval);
+                        counter.classList.add('text-green-400', 'scale-125');
+                        loyaltyTimeout = setTimeout(() => {
+                            if (!document.getElementById('loyalty-overlay').classList.contains('hidden')) {
+                                runFill();
+                            }
+                        }, 1500);
+                    }
+                }, 200);
+            };
+            loyaltyTimeout = setTimeout(runFill, 500);
+        }
+
+        function stopLoyaltyLoop() {
+            clearInterval(loyaltyInterval);
+            clearTimeout(loyaltyTimeout);
+        }
+
+        // Função de download removida (ou não chamada)
+
+        function startVapeSimulation() {
+            const led = document.getElementById('pod-led');
+            const cycle = () => {
+                if(led) led.classList.add('led-active');
+                setTimeout(() => {
+                    if(led) led.classList.remove('led-active');
+                    let smokeInterval = setInterval(createSmokePuff, 50);
+                    setTimeout(() => { clearInterval(smokeInterval); }, 2000); 
+                }, 2000);
+            };
+            cycle();
+            setInterval(cycle, 6000);
+        }
+
+        function createSmokePuff() {
+            const origin = document.getElementById('smoke-origin');
+            if (!origin) return;
+            const particle = document.createElement('div');
+            particle.classList.add('smoke-particle', 'animate-smoke');
+            const size = Math.random() * 20 + 20; 
+            const leftDrift = (Math.random() - 0.5) * 100 + 'px';
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 10 - 5}px`;
+            particle.style.setProperty('--drift-x', leftDrift);
+            origin.appendChild(particle);
+            setTimeout(() => { particle.remove(); }, 2500);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderContactInfo();
+            renderProducts(); 
+            startTestimonialCarousel(); 
+            updateCartUI();
+            lucide.createIcons();
+            startVapeSimulation();
+        });
+    </script>
+</body>
+</html>
